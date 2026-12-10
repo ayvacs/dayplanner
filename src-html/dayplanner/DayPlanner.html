@@ -26,328 +26,349 @@
 <span class="source-line-no">013</span><span id="line-13"> */</span>
 <span class="source-line-no">014</span><span id="line-14">public class DayPlanner {</span>
 <span class="source-line-no">015</span><span id="line-15">    /**</span>
-<span class="source-line-no">016</span><span id="line-16">     * Input instance used for reading console user input.</span>
-<span class="source-line-no">017</span><span id="line-17">     */</span>
-<span class="source-line-no">018</span><span id="line-18">    private static final Input KEYBOARD = new Input();</span>
-<span class="source-line-no">019</span><span id="line-19"></span>
-<span class="source-line-no">020</span><span id="line-20">    /**</span>
-<span class="source-line-no">021</span><span id="line-21">     * Directory path where data files are stored.</span>
-<span class="source-line-no">022</span><span id="line-22">     */</span>
-<span class="source-line-no">023</span><span id="line-23">    private static final String DATA_DIRECTORY = "dat";</span>
-<span class="source-line-no">024</span><span id="line-24"></span>
-<span class="source-line-no">025</span><span id="line-25">    /**</span>
-<span class="source-line-no">026</span><span id="line-26">     * File name of the RAS data file loaded and persisted.</span>
-<span class="source-line-no">027</span><span id="line-27">     */</span>
-<span class="source-line-no">028</span><span id="line-28">    private static String dataFileName;</span>
-<span class="source-line-no">029</span><span id="line-29"></span>
-<span class="source-line-no">030</span><span id="line-30">    /**</span>
-<span class="source-line-no">031</span><span id="line-31">     * The master list of activities currently loaded into the planner.</span>
-<span class="source-line-no">032</span><span id="line-32">     */</span>
-<span class="source-line-no">033</span><span id="line-33">    private static ActivityList activities;</span>
-<span class="source-line-no">034</span><span id="line-34"></span>
+<span class="source-line-no">016</span><span id="line-16">     * Determines the operating mode. false = classic command-line interface, true = new</span>
+<span class="source-line-no">017</span><span id="line-17">     * Swing GUI implementation.</span>
+<span class="source-line-no">018</span><span id="line-18">     */</span>
+<span class="source-line-no">019</span><span id="line-19">    private static final boolean SHOW_GUI = true;</span>
+<span class="source-line-no">020</span><span id="line-20">    </span>
+<span class="source-line-no">021</span><span id="line-21">    /**</span>
+<span class="source-line-no">022</span><span id="line-22">     * Input instance used for reading console user input.</span>
+<span class="source-line-no">023</span><span id="line-23">     */</span>
+<span class="source-line-no">024</span><span id="line-24">    private static final Input KEYBOARD = new Input();</span>
+<span class="source-line-no">025</span><span id="line-25"></span>
+<span class="source-line-no">026</span><span id="line-26">    /**</span>
+<span class="source-line-no">027</span><span id="line-27">     * Directory path where data files are stored.</span>
+<span class="source-line-no">028</span><span id="line-28">     */</span>
+<span class="source-line-no">029</span><span id="line-29">    private static final String DATA_DIRECTORY = "dat";</span>
+<span class="source-line-no">030</span><span id="line-30"></span>
+<span class="source-line-no">031</span><span id="line-31">    /**</span>
+<span class="source-line-no">032</span><span id="line-32">     * File name of the RAS data file loaded and persisted.</span>
+<span class="source-line-no">033</span><span id="line-33">     */</span>
+<span class="source-line-no">034</span><span id="line-34">    private static String dataFileName;</span>
 <span class="source-line-no">035</span><span id="line-35"></span>
 <span class="source-line-no">036</span><span id="line-36">    /**</span>
-<span class="source-line-no">037</span><span id="line-37">     * Main entry point for the DayPlanner application.</span>
-<span class="source-line-no">038</span><span id="line-38">     * </span>
-<span class="source-line-no">039</span><span id="line-39">     * @param args Command-line arguments; expects exactly one argument specifying the data file name.</span>
-<span class="source-line-no">040</span><span id="line-40">     */</span>
-<span class="source-line-no">041</span><span id="line-41">    public static void main(String[] args) {</span>
-<span class="source-line-no">042</span><span id="line-42">        // Get the data file name from args</span>
-<span class="source-line-no">043</span><span id="line-43">        if (args.length != 1) {</span>
-<span class="source-line-no">044</span><span id="line-44">            StringBuilder error = new StringBuilder();</span>
-<span class="source-line-no">045</span><span id="line-45">            error.append("The program has halted because you did not specify a data file name.");</span>
-<span class="source-line-no">046</span><span id="line-46">            error.append("\nA sample file named 'sampleData.ras' is included. Specify it as the first execution argument:");</span>
-<span class="source-line-no">047</span><span id="line-47">            error.append("\n\tjava -jar bin/DayPlanner.jar sampleData.ras");</span>
-<span class="source-line-no">048</span><span id="line-48"></span>
-<span class="source-line-no">049</span><span id="line-49">            System.out.println("\n"+error.toString()+"\n");</span>
-<span class="source-line-no">050</span><span id="line-50">            return;</span>
-<span class="source-line-no">051</span><span id="line-51">        }</span>
-<span class="source-line-no">052</span><span id="line-52">        dataFileName = args[0];</span>
-<span class="source-line-no">053</span><span id="line-53"></span>
-<span class="source-line-no">054</span><span id="line-54">        // Initialize activitylist</span>
-<span class="source-line-no">055</span><span id="line-55">        try {</span>
-<span class="source-line-no">056</span><span id="line-56">            activities = new ActivityList(DATA_DIRECTORY, dataFileName);</span>
-<span class="source-line-no">057</span><span id="line-57">        } catch (Exception e) {</span>
-<span class="source-line-no">058</span><span id="line-58">            System.out.println("\nError initializing activitylist from this data file ("+dataFileName+").\n");</span>
-<span class="source-line-no">059</span><span id="line-59">            return;</span>
-<span class="source-line-no">060</span><span id="line-60">        }</span>
+<span class="source-line-no">037</span><span id="line-37">     * The master list of activities currently loaded into the planner.</span>
+<span class="source-line-no">038</span><span id="line-38">     */</span>
+<span class="source-line-no">039</span><span id="line-39">    private static ActivityList activities;</span>
+<span class="source-line-no">040</span><span id="line-40"></span>
+<span class="source-line-no">041</span><span id="line-41">    /**</span>
+<span class="source-line-no">042</span><span id="line-42">     * Initialize the data file name to the global variable 'dataFileNa e'.</span>
+<span class="source-line-no">043</span><span id="line-43">     * Exits program immediately if there is an error (after printing error</span>
+<span class="source-line-no">044</span><span id="line-44">     * information to the terminal).</span>
+<span class="source-line-no">045</span><span id="line-45">     * </span>
+<span class="source-line-no">046</span><span id="line-46">     * @return Nothing.</span>
+<span class="source-line-no">047</span><span id="line-47">     */</span>
+<span class="source-line-no">048</span><span id="line-48">    private static void initializeDataFileName(String[] args) {</span>
+<span class="source-line-no">049</span><span id="line-49">        if (args.length &lt; 1) {</span>
+<span class="source-line-no">050</span><span id="line-50">            StringBuilder error = new StringBuilder();</span>
+<span class="source-line-no">051</span><span id="line-51">            error.append("The program has halted because you did not specify a data file name.");</span>
+<span class="source-line-no">052</span><span id="line-52">            error.append("\nA sample file named 'sampleData.ras' is included. Specify it as the first execution argument:");</span>
+<span class="source-line-no">053</span><span id="line-53">            error.append("\n\tjava -jar bin/DayPlanner.jar sampleData.ras");</span>
+<span class="source-line-no">054</span><span id="line-54"></span>
+<span class="source-line-no">055</span><span id="line-55">            System.out.println("\n"+error.toString()+"\n");</span>
+<span class="source-line-no">056</span><span id="line-56">            System.exit(1);</span>
+<span class="source-line-no">057</span><span id="line-57">        }</span>
+<span class="source-line-no">058</span><span id="line-58"></span>
+<span class="source-line-no">059</span><span id="line-59">        dataFileName = args[0];</span>
+<span class="source-line-no">060</span><span id="line-60">    }</span>
 <span class="source-line-no">061</span><span id="line-61"></span>
-<span class="source-line-no">062</span><span id="line-62">        // Now the the ActivityList is initialized we can Show the GUI</span>
-<span class="source-line-no">063</span><span id="line-63">        System.out.println("Showing GUI. Ctrl+C on this terminal window to quit immediately without saving.");</span>
-<span class="source-line-no">064</span><span id="line-64">        new GUIDayPlanner(activities);</span>
-<span class="source-line-no">065</span><span id="line-65"></span>
-<span class="source-line-no">066</span><span id="line-66">        /*</span>
-<span class="source-line-no">067</span><span id="line-67">        // This is Legacy Code that executes the old, terminal-based command loop.</span>
-<span class="source-line-no">068</span><span id="line-68">        // Perform the command loop until the user quits</span>
-<span class="source-line-no">069</span><span id="line-69">        boolean doLoop = true;</span>
-<span class="source-line-no">070</span><span id="line-70">        while (doLoop)</span>
-<span class="source-line-no">071</span><span id="line-71">            doLoop = commandLoop();</span>
-<span class="source-line-no">072</span><span id="line-72"></span>
-<span class="source-line-no">073</span><span id="line-73">        // The above loop only finishes when the user wants to quit</span>
-<span class="source-line-no">074</span><span id="line-74">        quit(true);</span>
-<span class="source-line-no">075</span><span id="line-75">        */</span>
+<span class="source-line-no">062</span><span id="line-62">    /**</span>
+<span class="source-line-no">063</span><span id="line-63">     * Initialize the activity list to the global variable 'activities'.</span>
+<span class="source-line-no">064</span><span id="line-64">     * Exits program immediately if there is an error (after printing error</span>
+<span class="source-line-no">065</span><span id="line-65">     * information to the terminal).</span>
+<span class="source-line-no">066</span><span id="line-66">     * </span>
+<span class="source-line-no">067</span><span id="line-67">     * @return Nothing.</span>
+<span class="source-line-no">068</span><span id="line-68">     */</span>
+<span class="source-line-no">069</span><span id="line-69">    private static void initializeActivityList() {</span>
+<span class="source-line-no">070</span><span id="line-70">        try {</span>
+<span class="source-line-no">071</span><span id="line-71">            activities = new ActivityList(DATA_DIRECTORY, dataFileName);</span>
+<span class="source-line-no">072</span><span id="line-72">        } catch (Exception e) {</span>
+<span class="source-line-no">073</span><span id="line-73">            System.out.println("\nError initializing activitylist from this data file ("+dataFileName+").\n");</span>
+<span class="source-line-no">074</span><span id="line-74">            System.exit(1);</span>
+<span class="source-line-no">075</span><span id="line-75">        }</span>
 <span class="source-line-no">076</span><span id="line-76">    }</span>
 <span class="source-line-no">077</span><span id="line-77"></span>
 <span class="source-line-no">078</span><span id="line-78"></span>
 <span class="source-line-no">079</span><span id="line-79">    /**</span>
-<span class="source-line-no">080</span><span id="line-80">     * Saves the list and exits the program.</span>
+<span class="source-line-no">080</span><span id="line-80">     * Main entry point for the DayPlanner application.</span>
 <span class="source-line-no">081</span><span id="line-81">     * </span>
-<span class="source-line-no">082</span><span id="line-82">     * @param print Whether to print output.</span>
-<span class="source-line-no">083</span><span id="line-83">     * @return True if there was a RAS save failure, false otherwise.</span>
-<span class="source-line-no">084</span><span id="line-84">     */</span>
-<span class="source-line-no">085</span><span id="line-85">    public static boolean quit(boolean print) {</span>
-<span class="source-line-no">086</span><span id="line-86">        // Attempt to save the list in RAS format</span>
-<span class="source-line-no">087</span><span id="line-87">        boolean errors = saveToRAS();</span>
-<span class="source-line-no">088</span><span id="line-88"></span>
-<span class="source-line-no">089</span><span id="line-89">        if (print) {</span>
-<span class="source-line-no">090</span><span id="line-90">            if (errors)    System.out.println("\nError saving the list.");</span>
-<span class="source-line-no">091</span><span id="line-91">            else           System.out.println("\nThe list was saved successfully.");</span>
-<span class="source-line-no">092</span><span id="line-92">            System.out.println("\nNow quitting DayPlanner. Goodbye!");</span>
-<span class="source-line-no">093</span><span id="line-93">        }</span>
-<span class="source-line-no">094</span><span id="line-94"></span>
-<span class="source-line-no">095</span><span id="line-95">        return errors;</span>
-<span class="source-line-no">096</span><span id="line-96">    }</span>
-<span class="source-line-no">097</span><span id="line-97"></span>
+<span class="source-line-no">082</span><span id="line-82">     * @param args Command-line arguments; expects exactly one argument specifying the data file name.</span>
+<span class="source-line-no">083</span><span id="line-83">     */</span>
+<span class="source-line-no">084</span><span id="line-84">    public static void main(String[] args) {</span>
+<span class="source-line-no">085</span><span id="line-85">        initializeDataFileName(args);</span>
+<span class="source-line-no">086</span><span id="line-86">        initializeActivityList();</span>
+<span class="source-line-no">087</span><span id="line-87"></span>
+<span class="source-line-no">088</span><span id="line-88">        if (SHOW_GUI) {</span>
+<span class="source-line-no">089</span><span id="line-89">            System.out.println("Showing GUI. Ctrl+C on this terminal window to quit immediately without saving.");</span>
+<span class="source-line-no">090</span><span id="line-90">            new GUIDayPlanner(activities);</span>
+<span class="source-line-no">091</span><span id="line-91">        } else {</span>
+<span class="source-line-no">092</span><span id="line-92">            boolean doLoop = true;</span>
+<span class="source-line-no">093</span><span id="line-93">            while (doLoop)</span>
+<span class="source-line-no">094</span><span id="line-94">                doLoop = commandLoop();</span>
+<span class="source-line-no">095</span><span id="line-95">            quit(true);</span>
+<span class="source-line-no">096</span><span id="line-96">        }</span>
+<span class="source-line-no">097</span><span id="line-97">    }</span>
 <span class="source-line-no">098</span><span id="line-98"></span>
 <span class="source-line-no">099</span><span id="line-99"></span>
 <span class="source-line-no">100</span><span id="line-100">    /**</span>
-<span class="source-line-no">101</span><span id="line-101">     * Get a large greeting message.</span>
+<span class="source-line-no">101</span><span id="line-101">     * Saves the list and exits the program.</span>
 <span class="source-line-no">102</span><span id="line-102">     * </span>
-<span class="source-line-no">103</span><span id="line-103">     * @return Greeting message.</span>
-<span class="source-line-no">104</span><span id="line-104">     */</span>
-<span class="source-line-no">105</span><span id="line-105">    public static String getGreetingMessage() {</span>
-<span class="source-line-no">106</span><span id="line-106">        StringBuilder msg = new StringBuilder();</span>
-<span class="source-line-no">107</span><span id="line-107">        msg.append("\n\n\t\t===-=-==-=====-==-=-===\n\n");</span>
-<span class="source-line-no">108</span><span id="line-108">        msg.append("\t『 DAY PLANNER 』  Main Menu\n");</span>
-<span class="source-line-no">109</span><span id="line-109">        msg.append(DayPlannerUtils.getGreeting(activities.size()));</span>
-<span class="source-line-no">110</span><span id="line-110">        msg.append("\nPlease enter a command:");</span>
-<span class="source-line-no">111</span><span id="line-111">        msg.append("\t1. add    - Insert a new activity");</span>
-<span class="source-line-no">112</span><span id="line-112">        msg.append("\t2. search - Search for an activity");</span>
-<span class="source-line-no">113</span><span id="line-113">        msg.append("\t3. quit   - Exit DayPlanner\n");</span>
-<span class="source-line-no">114</span><span id="line-114">        return msg.toString();</span>
-<span class="source-line-no">115</span><span id="line-115">    }</span>
-<span class="source-line-no">116</span><span id="line-116"></span>
-<span class="source-line-no">117</span><span id="line-117"></span>
+<span class="source-line-no">103</span><span id="line-103">     * @param print Whether to print output.</span>
+<span class="source-line-no">104</span><span id="line-104">     * @return True if there was a RAS save failure, false otherwise.</span>
+<span class="source-line-no">105</span><span id="line-105">     */</span>
+<span class="source-line-no">106</span><span id="line-106">    public static boolean quit(boolean print) {</span>
+<span class="source-line-no">107</span><span id="line-107">        // Attempt to save the list in RAS format</span>
+<span class="source-line-no">108</span><span id="line-108">        boolean errors = saveToRAS();</span>
+<span class="source-line-no">109</span><span id="line-109"></span>
+<span class="source-line-no">110</span><span id="line-110">        if (print) {</span>
+<span class="source-line-no">111</span><span id="line-111">            if (errors)    System.out.println("\nError saving the list.");</span>
+<span class="source-line-no">112</span><span id="line-112">            else           System.out.println("\nThe list was saved successfully.");</span>
+<span class="source-line-no">113</span><span id="line-113">            System.out.println("\nNow quitting DayPlanner. Goodbye!");</span>
+<span class="source-line-no">114</span><span id="line-114">        }</span>
+<span class="source-line-no">115</span><span id="line-115"></span>
+<span class="source-line-no">116</span><span id="line-116">        return errors;</span>
+<span class="source-line-no">117</span><span id="line-117">    }</span>
 <span class="source-line-no">118</span><span id="line-118"></span>
-<span class="source-line-no">119</span><span id="line-119">    /**</span>
-<span class="source-line-no">120</span><span id="line-120">     * Displays the main menu and processes a single user command.</span>
-<span class="source-line-no">121</span><span id="line-121">     * </span>
-<span class="source-line-no">122</span><span id="line-122">     * @return {@code true} to show the menu again, or {@code false} after</span>
-<span class="source-line-no">123</span><span id="line-123">     *         processing quit.</span>
-<span class="source-line-no">124</span><span id="line-124">     */</span>
-<span class="source-line-no">125</span><span id="line-125">    public static boolean commandLoop() {</span>
-<span class="source-line-no">126</span><span id="line-126">        // Print a big greeting message</span>
-<span class="source-line-no">127</span><span id="line-127">        System.out.println(getGreetingMessage());</span>
-<span class="source-line-no">128</span><span id="line-128"></span>
-<span class="source-line-no">129</span><span id="line-129">        String cmd;</span>
-<span class="source-line-no">130</span><span id="line-130">        MenuOption option;</span>
-<span class="source-line-no">131</span><span id="line-131">        while (true) {</span>
-<span class="source-line-no">132</span><span id="line-132">            cmd = KEYBOARD.readCommand();</span>
-<span class="source-line-no">133</span><span id="line-133">            try {</span>
-<span class="source-line-no">134</span><span id="line-134">                option = MenuOption.parse(cmd);</span>
-<span class="source-line-no">135</span><span id="line-135">                if (option == null)</span>
-<span class="source-line-no">136</span><span id="line-136">                    throw new IllegalArgumentException("Invalid command: \"" + cmd + "\".");</span>
-<span class="source-line-no">137</span><span id="line-137">                break;</span>
-<span class="source-line-no">138</span><span id="line-138">            } catch (IllegalArgumentException e) {</span>
-<span class="source-line-no">139</span><span id="line-139">                System.out.println(e.getMessage());</span>
-<span class="source-line-no">140</span><span id="line-140">                System.out.println("Please enter 'add' (or 'a'), 'search' (or 's'), or 'quit' (or 'q'):");</span>
-<span class="source-line-no">141</span><span id="line-141">            }</span>
-<span class="source-line-no">142</span><span id="line-142">        }</span>
-<span class="source-line-no">143</span><span id="line-143"></span>
-<span class="source-line-no">144</span><span id="line-144">        switch (option) {</span>
-<span class="source-line-no">145</span><span id="line-145">            case ADD    -&gt; addActivity();</span>
-<span class="source-line-no">146</span><span id="line-146">            case SEARCH -&gt; searchForActivity();</span>
-<span class="source-line-no">147</span><span id="line-147">            case QUIT   -&gt; { return false; }</span>
-<span class="source-line-no">148</span><span id="line-148">        }</span>
+<span class="source-line-no">119</span><span id="line-119"></span>
+<span class="source-line-no">120</span><span id="line-120"></span>
+<span class="source-line-no">121</span><span id="line-121">    /**</span>
+<span class="source-line-no">122</span><span id="line-122">     * Get a large greeting message.</span>
+<span class="source-line-no">123</span><span id="line-123">     * </span>
+<span class="source-line-no">124</span><span id="line-124">     * @return Greeting message.</span>
+<span class="source-line-no">125</span><span id="line-125">     */</span>
+<span class="source-line-no">126</span><span id="line-126">    public static String getGreetingMessage() {</span>
+<span class="source-line-no">127</span><span id="line-127">        StringBuilder msg = new StringBuilder();</span>
+<span class="source-line-no">128</span><span id="line-128">        msg.append("\n\n\t\t===-=-==-=====-==-=-===\n\n");</span>
+<span class="source-line-no">129</span><span id="line-129">        msg.append("\t『 DAY PLANNER 』  Main Menu\n");</span>
+<span class="source-line-no">130</span><span id="line-130">        msg.append(DayPlannerUtils.getGreeting(activities.size()));</span>
+<span class="source-line-no">131</span><span id="line-131">        msg.append("\nPlease enter a command:");</span>
+<span class="source-line-no">132</span><span id="line-132">        msg.append("\t1. add    - Insert a new activity");</span>
+<span class="source-line-no">133</span><span id="line-133">        msg.append("\t2. search - Search for an activity");</span>
+<span class="source-line-no">134</span><span id="line-134">        msg.append("\t3. quit   - Exit DayPlanner\n");</span>
+<span class="source-line-no">135</span><span id="line-135">        return msg.toString();</span>
+<span class="source-line-no">136</span><span id="line-136">    }</span>
+<span class="source-line-no">137</span><span id="line-137"></span>
+<span class="source-line-no">138</span><span id="line-138"></span>
+<span class="source-line-no">139</span><span id="line-139"></span>
+<span class="source-line-no">140</span><span id="line-140">    /**</span>
+<span class="source-line-no">141</span><span id="line-141">     * Displays the main menu and processes a single user command.</span>
+<span class="source-line-no">142</span><span id="line-142">     * </span>
+<span class="source-line-no">143</span><span id="line-143">     * @return {@code true} to show the menu again, or {@code false} after</span>
+<span class="source-line-no">144</span><span id="line-144">     *         processing quit.</span>
+<span class="source-line-no">145</span><span id="line-145">     */</span>
+<span class="source-line-no">146</span><span id="line-146">    public static boolean commandLoop() {</span>
+<span class="source-line-no">147</span><span id="line-147">        // Print a big greeting message</span>
+<span class="source-line-no">148</span><span id="line-148">        System.out.println(getGreetingMessage());</span>
 <span class="source-line-no">149</span><span id="line-149"></span>
-<span class="source-line-no">150</span><span id="line-150">        return true;</span>
-<span class="source-line-no">151</span><span id="line-151">    }</span>
-<span class="source-line-no">152</span><span id="line-152"></span>
-<span class="source-line-no">153</span><span id="line-153"></span>
-<span class="source-line-no">154</span><span id="line-154"></span>
-<span class="source-line-no">155</span><span id="line-155">    /**</span>
-<span class="source-line-no">156</span><span id="line-156">     * Saves the activity list to its RAS file.</span>
-<span class="source-line-no">157</span><span id="line-157">     * </span>
-<span class="source-line-no">158</span><span id="line-158">     * @return {@code true} if the list could not be saved; {@code false}</span>
-<span class="source-line-no">159</span><span id="line-159">     *         if the list was written successfully.</span>
-<span class="source-line-no">160</span><span id="line-160">     */</span>
-<span class="source-line-no">161</span><span id="line-161">    public static boolean saveToRAS() {</span>
-<span class="source-line-no">162</span><span id="line-162">        return !activities.saveToRAS(DATA_DIRECTORY, dataFileName);</span>
-<span class="source-line-no">163</span><span id="line-163">    }</span>
+<span class="source-line-no">150</span><span id="line-150">        String cmd;</span>
+<span class="source-line-no">151</span><span id="line-151">        MenuOption option;</span>
+<span class="source-line-no">152</span><span id="line-152">        while (true) {</span>
+<span class="source-line-no">153</span><span id="line-153">            cmd = KEYBOARD.readCommand();</span>
+<span class="source-line-no">154</span><span id="line-154">            try {</span>
+<span class="source-line-no">155</span><span id="line-155">                option = MenuOption.parse(cmd);</span>
+<span class="source-line-no">156</span><span id="line-156">                if (option == null)</span>
+<span class="source-line-no">157</span><span id="line-157">                    throw new IllegalArgumentException("Invalid command: \"" + cmd + "\".");</span>
+<span class="source-line-no">158</span><span id="line-158">                break;</span>
+<span class="source-line-no">159</span><span id="line-159">            } catch (IllegalArgumentException e) {</span>
+<span class="source-line-no">160</span><span id="line-160">                System.out.println(e.getMessage());</span>
+<span class="source-line-no">161</span><span id="line-161">                System.out.println("Please enter 'add' (or 'a'), 'search' (or 's'), or 'quit' (or 'q'):");</span>
+<span class="source-line-no">162</span><span id="line-162">            }</span>
+<span class="source-line-no">163</span><span id="line-163">        }</span>
 <span class="source-line-no">164</span><span id="line-164"></span>
-<span class="source-line-no">165</span><span id="line-165"></span>
-<span class="source-line-no">166</span><span id="line-166"></span>
-<span class="source-line-no">167</span><span id="line-167">    /**</span>
-<span class="source-line-no">168</span><span id="line-168">     * Prompts the user for details and adds a new activity to the appropriate list.</span>
-<span class="source-line-no">169</span><span id="line-169">     */</span>
-<span class="source-line-no">170</span><span id="line-170">    public static void addActivity() {</span>
-<span class="source-line-no">171</span><span id="line-171">        System.out.println("Let's add a new activity to the DayPlanner.");</span>
-<span class="source-line-no">172</span><span id="line-172"></span>
-<span class="source-line-no">173</span><span id="line-173">        // 1. Activity type</span>
-<span class="source-line-no">174</span><span id="line-174">        ActivityType type;</span>
+<span class="source-line-no">165</span><span id="line-165">        switch (option) {</span>
+<span class="source-line-no">166</span><span id="line-166">            case ADD    -&gt; addActivity();</span>
+<span class="source-line-no">167</span><span id="line-167">            case SEARCH -&gt; searchForActivity();</span>
+<span class="source-line-no">168</span><span id="line-168">            case QUIT   -&gt; { return false; }</span>
+<span class="source-line-no">169</span><span id="line-169">        }</span>
+<span class="source-line-no">170</span><span id="line-170"></span>
+<span class="source-line-no">171</span><span id="line-171">        return true;</span>
+<span class="source-line-no">172</span><span id="line-172">    }</span>
+<span class="source-line-no">173</span><span id="line-173"></span>
+<span class="source-line-no">174</span><span id="line-174"></span>
 <span class="source-line-no">175</span><span id="line-175"></span>
-<span class="source-line-no">176</span><span id="line-176">        while (true) {</span>
-<span class="source-line-no">177</span><span id="line-177">            System.out.println("Enter the type of this activity.");</span>
-<span class="source-line-no">178</span><span id="line-178">            System.out.println("For Home, type 'home' or 1. For School, type 'school' or 2. For Other, type 'other' or 3:");</span>
-<span class="source-line-no">179</span><span id="line-179">            try {</span>
-<span class="source-line-no">180</span><span id="line-180">                type = ActivityType.parse(KEYBOARD.readString());</span>
-<span class="source-line-no">181</span><span id="line-181">                if (type == null)</span>
-<span class="source-line-no">182</span><span id="line-182">                    throw new IllegalArgumentException("Invalid activity type.");</span>
-<span class="source-line-no">183</span><span id="line-183">                break;</span>
-<span class="source-line-no">184</span><span id="line-184">            } catch (IllegalArgumentException e) {</span>
-<span class="source-line-no">185</span><span id="line-185">                System.out.println(e.getMessage() + " Try again:");</span>
-<span class="source-line-no">186</span><span id="line-186">            }</span>
-<span class="source-line-no">187</span><span id="line-187">        }</span>
-<span class="source-line-no">188</span><span id="line-188"></span>
-<span class="source-line-no">189</span><span id="line-189">        // 2. Title</span>
-<span class="source-line-no">190</span><span id="line-190">        String title;</span>
-<span class="source-line-no">191</span><span id="line-191">        while (true) {</span>
-<span class="source-line-no">192</span><span id="line-192">            System.out.println("Enter a title.");</span>
-<span class="source-line-no">193</span><span id="line-193">            try {</span>
-<span class="source-line-no">194</span><span id="line-194">                title = KEYBOARD.readString();</span>
-<span class="source-line-no">195</span><span id="line-195">                if (title == null || title.isBlank())</span>
-<span class="source-line-no">196</span><span id="line-196">                    throw new IllegalArgumentException("Title cannot be empty.");</span>
-<span class="source-line-no">197</span><span id="line-197">                break;</span>
-<span class="source-line-no">198</span><span id="line-198">            } catch (IllegalArgumentException e) {</span>
-<span class="source-line-no">199</span><span id="line-199">                System.out.println(e.getMessage() + " Try again:");</span>
-<span class="source-line-no">200</span><span id="line-200">            }</span>
-<span class="source-line-no">201</span><span id="line-201">        }</span>
-<span class="source-line-no">202</span><span id="line-202"></span>
-<span class="source-line-no">203</span><span id="line-203">        // 3. Start time</span>
-<span class="source-line-no">204</span><span id="line-204">        System.out.println("Enter a starting time.");</span>
-<span class="source-line-no">205</span><span id="line-205">        Time startTime = KEYBOARD.readTime();</span>
-<span class="source-line-no">206</span><span id="line-206"></span>
-<span class="source-line-no">207</span><span id="line-207">        // 4. End time</span>
-<span class="source-line-no">208</span><span id="line-208">        Time endTime;</span>
-<span class="source-line-no">209</span><span id="line-209">        while (true) {</span>
-<span class="source-line-no">210</span><span id="line-210">            System.out.println("Enter an ending time.");</span>
-<span class="source-line-no">211</span><span id="line-211">            try {</span>
-<span class="source-line-no">212</span><span id="line-212">                endTime = KEYBOARD.readTime();</span>
-<span class="source-line-no">213</span><span id="line-213">                if (startTime.compareTo(endTime) &gt;= 0)</span>
-<span class="source-line-no">214</span><span id="line-214">                    throw new IllegalArgumentException("Ending time has to be after the starting time (" + startTime + ").");</span>
-<span class="source-line-no">215</span><span id="line-215">                break;</span>
-<span class="source-line-no">216</span><span id="line-216">            } catch (IllegalArgumentException e) {</span>
-<span class="source-line-no">217</span><span id="line-217">                System.out.println(e.getMessage() + " Try again:");</span>
-<span class="source-line-no">218</span><span id="line-218">            }</span>
-<span class="source-line-no">219</span><span id="line-219">        }</span>
-<span class="source-line-no">220</span><span id="line-220"></span>
-<span class="source-line-no">221</span><span id="line-221">        // 5. Optional comment</span>
-<span class="source-line-no">222</span><span id="line-222">        System.out.println("Would you like to enter a comment?");</span>
-<span class="source-line-no">223</span><span id="line-223">        String comment = null;</span>
-<span class="source-line-no">224</span><span id="line-224">        if (KEYBOARD.readBool()) {</span>
-<span class="source-line-no">225</span><span id="line-225">            System.out.println("Enter a comment.");</span>
-<span class="source-line-no">226</span><span id="line-226">            comment = KEYBOARD.readString();</span>
-<span class="source-line-no">227</span><span id="line-227">            if (comment != null &amp;&amp; comment.isEmpty())</span>
-<span class="source-line-no">228</span><span id="line-228">                comment = null;</span>
-<span class="source-line-no">229</span><span id="line-229">        }</span>
-<span class="source-line-no">230</span><span id="line-230"></span>
-<span class="source-line-no">231</span><span id="line-231">        // 6. Location (Other activities only)</span>
-<span class="source-line-no">232</span><span id="line-232">        String location = null;</span>
-<span class="source-line-no">233</span><span id="line-233">        if (type == ActivityType.OTHER) {</span>
-<span class="source-line-no">234</span><span id="line-234">            while (true) {</span>
-<span class="source-line-no">235</span><span id="line-235">                System.out.println("Enter a location.");</span>
-<span class="source-line-no">236</span><span id="line-236">                try {</span>
-<span class="source-line-no">237</span><span id="line-237">                    location = KEYBOARD.readString();</span>
-<span class="source-line-no">238</span><span id="line-238">                    if (location == null || location.isBlank())</span>
-<span class="source-line-no">239</span><span id="line-239">                        throw new IllegalArgumentException("Location cannot be empty for Other activities.");</span>
-<span class="source-line-no">240</span><span id="line-240">                    break;</span>
-<span class="source-line-no">241</span><span id="line-241">                } catch (IllegalArgumentException e) {</span>
-<span class="source-line-no">242</span><span id="line-242">                    System.out.println(e.getMessage() + " Try again:");</span>
-<span class="source-line-no">243</span><span id="line-243">                }</span>
-<span class="source-line-no">244</span><span id="line-244">            }</span>
-<span class="source-line-no">245</span><span id="line-245">        }</span>
-<span class="source-line-no">246</span><span id="line-246"></span>
-<span class="source-line-no">247</span><span id="line-247">        // 7. Instantiate and insert activity</span>
-<span class="source-line-no">248</span><span id="line-248">        try {</span>
-<span class="source-line-no">249</span><span id="line-249">            Activity act = switch (type) {</span>
-<span class="source-line-no">250</span><span id="line-250">                case HOME   -&gt; new HomeActivity(title, startTime, endTime, comment);</span>
-<span class="source-line-no">251</span><span id="line-251">                case SCHOOL -&gt; new SchoolActivity(title, startTime, endTime, comment);</span>
-<span class="source-line-no">252</span><span id="line-252">                case OTHER  -&gt; new OtherActivity(title, startTime, endTime, comment, location);</span>
-<span class="source-line-no">253</span><span id="line-253">            };</span>
-<span class="source-line-no">254</span><span id="line-254"></span>
-<span class="source-line-no">255</span><span id="line-255">            if (act != null) {</span>
-<span class="source-line-no">256</span><span id="line-256">                activities.add(act);</span>
-<span class="source-line-no">257</span><span id="line-257">                System.out.println("Successfully created the new activity:\n\t" + act.toString());</span>
-<span class="source-line-no">258</span><span id="line-258">            }</span>
-<span class="source-line-no">259</span><span id="line-259">        } catch (IllegalArgumentException e) {</span>
-<span class="source-line-no">260</span><span id="line-260">            System.out.println("Error creating activity: " + e.getMessage());</span>
-<span class="source-line-no">261</span><span id="line-261">        }</span>
-<span class="source-line-no">262</span><span id="line-262">    }</span>
-<span class="source-line-no">263</span><span id="line-263"></span>
-<span class="source-line-no">264</span><span id="line-264"></span>
-<span class="source-line-no">265</span><span id="line-265"></span>
-<span class="source-line-no">266</span><span id="line-266">    /**</span>
-<span class="source-line-no">267</span><span id="line-267">     * Asks which activities to look for, then displays every activity that</span>
-<span class="source-line-no">268</span><span id="line-268">     * matches the filters.</span>
-<span class="source-line-no">269</span><span id="line-269">     */</span>
-<span class="source-line-no">270</span><span id="line-270">    public static void searchForActivity() {</span>
-<span class="source-line-no">271</span><span id="line-271">        System.out.println("Let's search for activities in the DayPlanner.");</span>
-<span class="source-line-no">272</span><span id="line-272"></span>
-<span class="source-line-no">273</span><span id="line-273">        // an empty type means the search should include every activity</span>
-<span class="source-line-no">274</span><span id="line-274">        ActivityType type = null;</span>
-<span class="source-line-no">275</span><span id="line-275">        while (true) {</span>
-<span class="source-line-no">276</span><span id="line-276">            System.out.println("Enter activity type ('home', 'school', 'other'), or press Enter to search all types:");</span>
-<span class="source-line-no">277</span><span id="line-277">            String input = KEYBOARD.readString();</span>
-<span class="source-line-no">278</span><span id="line-278">            if (input == null || input.isEmpty())</span>
-<span class="source-line-no">279</span><span id="line-279">                break;</span>
-<span class="source-line-no">280</span><span id="line-280"></span>
-<span class="source-line-no">281</span><span id="line-281">            try {</span>
-<span class="source-line-no">282</span><span id="line-282">                type = ActivityType.parse(input);</span>
-<span class="source-line-no">283</span><span id="line-283">                if (type == null)</span>
-<span class="source-line-no">284</span><span id="line-284">                    throw new IllegalArgumentException("Invalid activity type: \"" + input + "\".");</span>
-<span class="source-line-no">285</span><span id="line-285">                break;</span>
-<span class="source-line-no">286</span><span id="line-286">            } catch (IllegalArgumentException e) {</span>
-<span class="source-line-no">287</span><span id="line-287">                System.out.println(e.getMessage() + " Please enter 'home', 'school', 'other', or press Enter to skip:");</span>
-<span class="source-line-no">288</span><span id="line-288">            }</span>
-<span class="source-line-no">289</span><span id="line-289">        }</span>
-<span class="source-line-no">290</span><span id="line-290"></span>
-<span class="source-line-no">291</span><span id="line-291">        // FILTER BY KEYWORD</span>
-<span class="source-line-no">292</span><span id="line-292">        // if input is blank, do not restrict titles</span>
-<span class="source-line-no">293</span><span id="line-293">        // otherwise, treat each word as its own filter</span>
-<span class="source-line-no">294</span><span id="line-294">        System.out.println("Enter title keywords (separated by spaces), or press Enter to match any title:");</span>
-<span class="source-line-no">295</span><span id="line-295">        String keywordInput = KEYBOARD.readString();</span>
-<span class="source-line-no">296</span><span id="line-296">        String[] keywords = keywordInput.isEmpty()</span>
-<span class="source-line-no">297</span><span id="line-297">            ? null</span>
-<span class="source-line-no">298</span><span id="line-298">            : keywordInput.trim().split("\\s+");</span>
-<span class="source-line-no">299</span><span id="line-299"></span>
-<span class="source-line-no">300</span><span id="line-300">        // FILTER BY TIME</span>
-<span class="source-line-no">301</span><span id="line-301">        // null = unbound</span>
-<span class="source-line-no">302</span><span id="line-302">        Time[] period = DayPlannerUtils.readTimePeriod(KEYBOARD);</span>
-<span class="source-line-no">303</span><span id="line-303">        Time searchStart = period[0];</span>
-<span class="source-line-no">304</span><span id="line-304">        Time searchEnd = period[1];</span>
-<span class="source-line-no">305</span><span id="line-305"></span>
-<span class="source-line-no">306</span><span id="line-306">        int totalMatches = 0;</span>
-<span class="source-line-no">307</span><span id="line-307">        System.out.println("\nSearch results:");</span>
-<span class="source-line-no">308</span><span id="line-308"></span>
-<span class="source-line-no">309</span><span id="line-309">        for (int position : activities.findTitleMatches(keywords)) {</span>
-<span class="source-line-no">310</span><span id="line-310">            Activity activity = activities.get(position);</span>
-<span class="source-line-no">311</span><span id="line-311">            if (DayPlannerUtils.matchesCriteria(activity, type, searchStart, searchEnd)) {</span>
-<span class="source-line-no">312</span><span id="line-312">                totalMatches++;</span>
-<span class="source-line-no">313</span><span id="line-313">                System.out.println(String.format(</span>
-<span class="source-line-no">314</span><span id="line-314">                    "\t%d. %s",</span>
-<span class="source-line-no">315</span><span id="line-315">                    totalMatches,</span>
-<span class="source-line-no">316</span><span id="line-316">                    activity.toString()</span>
-<span class="source-line-no">317</span><span id="line-317">                ));</span>
-<span class="source-line-no">318</span><span id="line-318">            }</span>
-<span class="source-line-no">319</span><span id="line-319">        }</span>
+<span class="source-line-no">176</span><span id="line-176">    /**</span>
+<span class="source-line-no">177</span><span id="line-177">     * Saves the activity list to its RAS file.</span>
+<span class="source-line-no">178</span><span id="line-178">     * </span>
+<span class="source-line-no">179</span><span id="line-179">     * @return {@code true} if the list could not be saved; {@code false}</span>
+<span class="source-line-no">180</span><span id="line-180">     *         if the list was written successfully.</span>
+<span class="source-line-no">181</span><span id="line-181">     */</span>
+<span class="source-line-no">182</span><span id="line-182">    public static boolean saveToRAS() {</span>
+<span class="source-line-no">183</span><span id="line-183">        return !activities.saveToRAS(DATA_DIRECTORY, dataFileName);</span>
+<span class="source-line-no">184</span><span id="line-184">    }</span>
+<span class="source-line-no">185</span><span id="line-185"></span>
+<span class="source-line-no">186</span><span id="line-186"></span>
+<span class="source-line-no">187</span><span id="line-187"></span>
+<span class="source-line-no">188</span><span id="line-188">    /**</span>
+<span class="source-line-no">189</span><span id="line-189">     * Prompts the user for details and adds a new activity to the appropriate list.</span>
+<span class="source-line-no">190</span><span id="line-190">     */</span>
+<span class="source-line-no">191</span><span id="line-191">    public static void addActivity() {</span>
+<span class="source-line-no">192</span><span id="line-192">        System.out.println("Let's add a new activity to the DayPlanner.");</span>
+<span class="source-line-no">193</span><span id="line-193"></span>
+<span class="source-line-no">194</span><span id="line-194">        // 1. Activity type</span>
+<span class="source-line-no">195</span><span id="line-195">        ActivityType type;</span>
+<span class="source-line-no">196</span><span id="line-196"></span>
+<span class="source-line-no">197</span><span id="line-197">        while (true) {</span>
+<span class="source-line-no">198</span><span id="line-198">            System.out.println("Enter the type of this activity.");</span>
+<span class="source-line-no">199</span><span id="line-199">            System.out.println("For Home, type 'home' or 1. For School, type 'school' or 2. For Other, type 'other' or 3:");</span>
+<span class="source-line-no">200</span><span id="line-200">            try {</span>
+<span class="source-line-no">201</span><span id="line-201">                type = ActivityType.parse(KEYBOARD.readString());</span>
+<span class="source-line-no">202</span><span id="line-202">                if (type == null)</span>
+<span class="source-line-no">203</span><span id="line-203">                    throw new IllegalArgumentException("Invalid activity type.");</span>
+<span class="source-line-no">204</span><span id="line-204">                break;</span>
+<span class="source-line-no">205</span><span id="line-205">            } catch (IllegalArgumentException e) {</span>
+<span class="source-line-no">206</span><span id="line-206">                System.out.println(e.getMessage() + " Try again:");</span>
+<span class="source-line-no">207</span><span id="line-207">            }</span>
+<span class="source-line-no">208</span><span id="line-208">        }</span>
+<span class="source-line-no">209</span><span id="line-209"></span>
+<span class="source-line-no">210</span><span id="line-210">        // 2. Title</span>
+<span class="source-line-no">211</span><span id="line-211">        String title;</span>
+<span class="source-line-no">212</span><span id="line-212">        while (true) {</span>
+<span class="source-line-no">213</span><span id="line-213">            System.out.println("Enter a title.");</span>
+<span class="source-line-no">214</span><span id="line-214">            try {</span>
+<span class="source-line-no">215</span><span id="line-215">                title = KEYBOARD.readString();</span>
+<span class="source-line-no">216</span><span id="line-216">                if (title == null || title.isBlank())</span>
+<span class="source-line-no">217</span><span id="line-217">                    throw new IllegalArgumentException("Title cannot be empty.");</span>
+<span class="source-line-no">218</span><span id="line-218">                break;</span>
+<span class="source-line-no">219</span><span id="line-219">            } catch (IllegalArgumentException e) {</span>
+<span class="source-line-no">220</span><span id="line-220">                System.out.println(e.getMessage() + " Try again:");</span>
+<span class="source-line-no">221</span><span id="line-221">            }</span>
+<span class="source-line-no">222</span><span id="line-222">        }</span>
+<span class="source-line-no">223</span><span id="line-223"></span>
+<span class="source-line-no">224</span><span id="line-224">        // 3. Start time</span>
+<span class="source-line-no">225</span><span id="line-225">        System.out.println("Enter a starting time.");</span>
+<span class="source-line-no">226</span><span id="line-226">        Time startTime = KEYBOARD.readTime();</span>
+<span class="source-line-no">227</span><span id="line-227"></span>
+<span class="source-line-no">228</span><span id="line-228">        // 4. End time</span>
+<span class="source-line-no">229</span><span id="line-229">        Time endTime;</span>
+<span class="source-line-no">230</span><span id="line-230">        while (true) {</span>
+<span class="source-line-no">231</span><span id="line-231">            System.out.println("Enter an ending time.");</span>
+<span class="source-line-no">232</span><span id="line-232">            try {</span>
+<span class="source-line-no">233</span><span id="line-233">                endTime = KEYBOARD.readTime();</span>
+<span class="source-line-no">234</span><span id="line-234">                if (startTime.compareTo(endTime) &gt;= 0)</span>
+<span class="source-line-no">235</span><span id="line-235">                    throw new IllegalArgumentException("Ending time has to be after the starting time (" + startTime + ").");</span>
+<span class="source-line-no">236</span><span id="line-236">                break;</span>
+<span class="source-line-no">237</span><span id="line-237">            } catch (IllegalArgumentException e) {</span>
+<span class="source-line-no">238</span><span id="line-238">                System.out.println(e.getMessage() + " Try again:");</span>
+<span class="source-line-no">239</span><span id="line-239">            }</span>
+<span class="source-line-no">240</span><span id="line-240">        }</span>
+<span class="source-line-no">241</span><span id="line-241"></span>
+<span class="source-line-no">242</span><span id="line-242">        // 5. Optional comment</span>
+<span class="source-line-no">243</span><span id="line-243">        System.out.println("Would you like to enter a comment?");</span>
+<span class="source-line-no">244</span><span id="line-244">        String comment = null;</span>
+<span class="source-line-no">245</span><span id="line-245">        if (KEYBOARD.readBool()) {</span>
+<span class="source-line-no">246</span><span id="line-246">            System.out.println("Enter a comment.");</span>
+<span class="source-line-no">247</span><span id="line-247">            comment = KEYBOARD.readString();</span>
+<span class="source-line-no">248</span><span id="line-248">            if (comment != null &amp;&amp; comment.isEmpty())</span>
+<span class="source-line-no">249</span><span id="line-249">                comment = null;</span>
+<span class="source-line-no">250</span><span id="line-250">        }</span>
+<span class="source-line-no">251</span><span id="line-251"></span>
+<span class="source-line-no">252</span><span id="line-252">        // 6. Location (Other activities only)</span>
+<span class="source-line-no">253</span><span id="line-253">        String location = null;</span>
+<span class="source-line-no">254</span><span id="line-254">        if (type == ActivityType.OTHER) {</span>
+<span class="source-line-no">255</span><span id="line-255">            while (true) {</span>
+<span class="source-line-no">256</span><span id="line-256">                System.out.println("Enter a location.");</span>
+<span class="source-line-no">257</span><span id="line-257">                try {</span>
+<span class="source-line-no">258</span><span id="line-258">                    location = KEYBOARD.readString();</span>
+<span class="source-line-no">259</span><span id="line-259">                    if (location == null || location.isBlank())</span>
+<span class="source-line-no">260</span><span id="line-260">                        throw new IllegalArgumentException("Location cannot be empty for Other activities.");</span>
+<span class="source-line-no">261</span><span id="line-261">                    break;</span>
+<span class="source-line-no">262</span><span id="line-262">                } catch (IllegalArgumentException e) {</span>
+<span class="source-line-no">263</span><span id="line-263">                    System.out.println(e.getMessage() + " Try again:");</span>
+<span class="source-line-no">264</span><span id="line-264">                }</span>
+<span class="source-line-no">265</span><span id="line-265">            }</span>
+<span class="source-line-no">266</span><span id="line-266">        }</span>
+<span class="source-line-no">267</span><span id="line-267"></span>
+<span class="source-line-no">268</span><span id="line-268">        // 7. Instantiate and insert activity</span>
+<span class="source-line-no">269</span><span id="line-269">        try {</span>
+<span class="source-line-no">270</span><span id="line-270">            Activity act = switch (type) {</span>
+<span class="source-line-no">271</span><span id="line-271">                case HOME   -&gt; new HomeActivity(title, startTime, endTime, comment);</span>
+<span class="source-line-no">272</span><span id="line-272">                case SCHOOL -&gt; new SchoolActivity(title, startTime, endTime, comment);</span>
+<span class="source-line-no">273</span><span id="line-273">                case OTHER  -&gt; new OtherActivity(title, startTime, endTime, comment, location);</span>
+<span class="source-line-no">274</span><span id="line-274">            };</span>
+<span class="source-line-no">275</span><span id="line-275"></span>
+<span class="source-line-no">276</span><span id="line-276">            if (act != null) {</span>
+<span class="source-line-no">277</span><span id="line-277">                activities.add(act);</span>
+<span class="source-line-no">278</span><span id="line-278">                System.out.println("Successfully created the new activity:\n\t" + act.toString());</span>
+<span class="source-line-no">279</span><span id="line-279">            }</span>
+<span class="source-line-no">280</span><span id="line-280">        } catch (IllegalArgumentException e) {</span>
+<span class="source-line-no">281</span><span id="line-281">            System.out.println("Error creating activity: " + e.getMessage());</span>
+<span class="source-line-no">282</span><span id="line-282">        }</span>
+<span class="source-line-no">283</span><span id="line-283">    }</span>
+<span class="source-line-no">284</span><span id="line-284"></span>
+<span class="source-line-no">285</span><span id="line-285"></span>
+<span class="source-line-no">286</span><span id="line-286"></span>
+<span class="source-line-no">287</span><span id="line-287">    /**</span>
+<span class="source-line-no">288</span><span id="line-288">     * Asks which activities to look for, then displays every activity that</span>
+<span class="source-line-no">289</span><span id="line-289">     * matches the filters.</span>
+<span class="source-line-no">290</span><span id="line-290">     */</span>
+<span class="source-line-no">291</span><span id="line-291">    public static void searchForActivity() {</span>
+<span class="source-line-no">292</span><span id="line-292">        System.out.println("Let's search for activities in the DayPlanner.");</span>
+<span class="source-line-no">293</span><span id="line-293"></span>
+<span class="source-line-no">294</span><span id="line-294">        // an empty type means the search should include every activity</span>
+<span class="source-line-no">295</span><span id="line-295">        ActivityType type = null;</span>
+<span class="source-line-no">296</span><span id="line-296">        while (true) {</span>
+<span class="source-line-no">297</span><span id="line-297">            System.out.println("Enter activity type ('home', 'school', 'other'), or press Enter to search all types:");</span>
+<span class="source-line-no">298</span><span id="line-298">            String input = KEYBOARD.readString();</span>
+<span class="source-line-no">299</span><span id="line-299">            if (input == null || input.isEmpty())</span>
+<span class="source-line-no">300</span><span id="line-300">                break;</span>
+<span class="source-line-no">301</span><span id="line-301"></span>
+<span class="source-line-no">302</span><span id="line-302">            try {</span>
+<span class="source-line-no">303</span><span id="line-303">                type = ActivityType.parse(input);</span>
+<span class="source-line-no">304</span><span id="line-304">                if (type == null)</span>
+<span class="source-line-no">305</span><span id="line-305">                    throw new IllegalArgumentException("Invalid activity type: \"" + input + "\".");</span>
+<span class="source-line-no">306</span><span id="line-306">                break;</span>
+<span class="source-line-no">307</span><span id="line-307">            } catch (IllegalArgumentException e) {</span>
+<span class="source-line-no">308</span><span id="line-308">                System.out.println(e.getMessage() + " Please enter 'home', 'school', 'other', or press Enter to skip:");</span>
+<span class="source-line-no">309</span><span id="line-309">            }</span>
+<span class="source-line-no">310</span><span id="line-310">        }</span>
+<span class="source-line-no">311</span><span id="line-311"></span>
+<span class="source-line-no">312</span><span id="line-312">        // FILTER BY KEYWORD</span>
+<span class="source-line-no">313</span><span id="line-313">        // if input is blank, do not restrict titles</span>
+<span class="source-line-no">314</span><span id="line-314">        // otherwise, treat each word as its own filter</span>
+<span class="source-line-no">315</span><span id="line-315">        System.out.println("Enter title keywords (separated by spaces), or press Enter to match any title:");</span>
+<span class="source-line-no">316</span><span id="line-316">        String keywordInput = KEYBOARD.readString();</span>
+<span class="source-line-no">317</span><span id="line-317">        String[] keywords = keywordInput.isEmpty()</span>
+<span class="source-line-no">318</span><span id="line-318">            ? null</span>
+<span class="source-line-no">319</span><span id="line-319">            : keywordInput.trim().split("\\s+");</span>
 <span class="source-line-no">320</span><span id="line-320"></span>
-<span class="source-line-no">321</span><span id="line-321">        // how many activities matched?</span>
-<span class="source-line-no">322</span><span id="line-322">        if (totalMatches == 0)</span>
-<span class="source-line-no">323</span><span id="line-323">            System.out.println("\tNo activities matched your search request.");</span>
-<span class="source-line-no">324</span><span id="line-324">        else</span>
-<span class="source-line-no">325</span><span id="line-325">            System.out.println("\nTotal matched activities: " + totalMatches);</span>
+<span class="source-line-no">321</span><span id="line-321">        // FILTER BY TIME</span>
+<span class="source-line-no">322</span><span id="line-322">        // null = unbound</span>
+<span class="source-line-no">323</span><span id="line-323">        Time[] period = DayPlannerUtils.readTimePeriod(KEYBOARD);</span>
+<span class="source-line-no">324</span><span id="line-324">        Time searchStart = period[0];</span>
+<span class="source-line-no">325</span><span id="line-325">        Time searchEnd = period[1];</span>
 <span class="source-line-no">326</span><span id="line-326"></span>
-<span class="source-line-no">327</span><span id="line-327">        // press enter to continue</span>
-<span class="source-line-no">328</span><span id="line-328">        KEYBOARD.pressEnterToContinue();</span>
-<span class="source-line-no">329</span><span id="line-329">    }</span>
-<span class="source-line-no">330</span><span id="line-330"></span>
-<span class="source-line-no">331</span><span id="line-331"></span>
-<span class="source-line-no">332</span><span id="line-332"></span>
-<span class="source-line-no">333</span><span id="line-333">    /**</span>
-<span class="source-line-no">334</span><span id="line-334">     * Default constructor for DayPlanner, not used</span>
-<span class="source-line-no">335</span><span id="line-335">     */</span>
-<span class="source-line-no">336</span><span id="line-336">    private DayPlanner() {}</span>
-<span class="source-line-no">337</span><span id="line-337">}</span>
+<span class="source-line-no">327</span><span id="line-327">        int totalMatches = 0;</span>
+<span class="source-line-no">328</span><span id="line-328">        System.out.println("\nSearch results:");</span>
+<span class="source-line-no">329</span><span id="line-329"></span>
+<span class="source-line-no">330</span><span id="line-330">        for (int position : activities.findTitleMatches(keywords)) {</span>
+<span class="source-line-no">331</span><span id="line-331">            Activity activity = activities.get(position);</span>
+<span class="source-line-no">332</span><span id="line-332">            if (DayPlannerUtils.matchesCriteria(activity, type, searchStart, searchEnd)) {</span>
+<span class="source-line-no">333</span><span id="line-333">                totalMatches++;</span>
+<span class="source-line-no">334</span><span id="line-334">                System.out.println(String.format(</span>
+<span class="source-line-no">335</span><span id="line-335">                    "\t%d. %s",</span>
+<span class="source-line-no">336</span><span id="line-336">                    totalMatches,</span>
+<span class="source-line-no">337</span><span id="line-337">                    activity.toString()</span>
+<span class="source-line-no">338</span><span id="line-338">                ));</span>
+<span class="source-line-no">339</span><span id="line-339">            }</span>
+<span class="source-line-no">340</span><span id="line-340">        }</span>
+<span class="source-line-no">341</span><span id="line-341"></span>
+<span class="source-line-no">342</span><span id="line-342">        // how many activities matched?</span>
+<span class="source-line-no">343</span><span id="line-343">        if (totalMatches == 0)</span>
+<span class="source-line-no">344</span><span id="line-344">            System.out.println("\tNo activities matched your search request.");</span>
+<span class="source-line-no">345</span><span id="line-345">        else</span>
+<span class="source-line-no">346</span><span id="line-346">            System.out.println("\nTotal matched activities: " + totalMatches);</span>
+<span class="source-line-no">347</span><span id="line-347"></span>
+<span class="source-line-no">348</span><span id="line-348">        // press enter to continue</span>
+<span class="source-line-no">349</span><span id="line-349">        KEYBOARD.pressEnterToContinue();</span>
+<span class="source-line-no">350</span><span id="line-350">    }</span>
+<span class="source-line-no">351</span><span id="line-351"></span>
+<span class="source-line-no">352</span><span id="line-352"></span>
+<span class="source-line-no">353</span><span id="line-353"></span>
+<span class="source-line-no">354</span><span id="line-354">    /**</span>
+<span class="source-line-no">355</span><span id="line-355">     * Default constructor for DayPlanner, not used</span>
+<span class="source-line-no">356</span><span id="line-356">     */</span>
+<span class="source-line-no">357</span><span id="line-357">    private DayPlanner() {}</span>
+<span class="source-line-no">358</span><span id="line-358">}</span>
 
 
 
