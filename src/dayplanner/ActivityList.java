@@ -83,7 +83,7 @@ public class ActivityList extends AbstractList<Activity> {
              * don't need to do anything here, just start this list as one with the default
              * default empty state
              */
-            System.out.println("There was no list found at " + dirName + "/" + fileName + "; starting with an empty list");
+            System.out.println("\nThere was no list found at " + dirName + "/" + fileName + "; starting with an empty list\n");
 
         } catch (Exception e) {
 
@@ -183,16 +183,18 @@ public class ActivityList extends AbstractList<Activity> {
      */
     public boolean saveToRAS(String dirName, String fileName) {
         try {
+
             FileUtils.writeText(dirName, fileName, toRAS());
+            return true;
+
         } catch (IOException e) {
+
             System.out.println("Error writing to " + dirName + "/" + fileName);
             e.printStackTrace();
-            return false;
-        } catch (Exception e) {
-            return false;
-        }
 
-        return true;
+        } catch (Exception e) {} // silence the error and return false
+
+        return false;
     }
 
     /**
@@ -388,7 +390,7 @@ public class ActivityList extends AbstractList<Activity> {
                     return new ArrayList<>();
             }
         }
-        return matches == null
+        return (matches == null)
             ? findTitleMatches(null)
             : new ArrayList<>(matches);
     }
@@ -426,6 +428,10 @@ public class ActivityList extends AbstractList<Activity> {
      * }
      * </pre>
      * 
+     * Implementation inspired by <a href=
+     * "https://web2.qatar.cmu.edu/cs/15121/notes/iterator/#32-adding-an-iterator">Carnegie
+     * Mellon University course notes</a>
+     * 
      * @return An iterator over the elements in this list.
      */
     public Iterator<Activity> iterator() {
@@ -440,6 +446,12 @@ public class ActivityList extends AbstractList<Activity> {
                 Activity ret = array.get(index);
                 index++;
                 return ret.copy();
+            }
+
+            public void remove() {
+                String msg = "WARNING!!! The remove() operation is not supported.";
+                System.out.println(msg);
+                throw new UnsupportedOperationException(msg);
             }
         };
     }
@@ -457,18 +469,15 @@ public class ActivityList extends AbstractList<Activity> {
      */
     @Override
     public String toString() {
+        if (isEmpty())
+            return "---\n(empty)\n---";
 
         StringBuilder sb = new StringBuilder();
-
-        if (isEmpty()) {
-            sb.append("(empty)\n");
-        } else {
-            for (Activity a: this)
-                if (a == null || a.toString().isBlank())
-                    sb.append("(null)\n");
-                else
-                    sb.append(a.toString() + "\n");
-        }
+        for (Activity a: this)
+            if (a == null || a.toString().isBlank())
+                sb.append("(null)\n");
+            else
+                sb.append(a.toString() + "\n");
 
         return "---\n"+sb.toString()+"---";
     }

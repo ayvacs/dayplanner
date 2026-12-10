@@ -13,6 +13,12 @@ package dayplanner;
  */
 public class DayPlanner {
     /**
+     * Determines the operating mode. false = classic command-line interface, true = new
+     * Swing GUI implementation.
+     */
+    private static final boolean SHOW_GUI = true;
+    
+    /**
      * Input instance used for reading console user input.
      */
     private static final Input KEYBOARD = new Input();
@@ -32,6 +38,43 @@ public class DayPlanner {
      */
     private static ActivityList activities;
 
+    /**
+     * Initialize the data file name to the global variable 'dataFileNa e'.
+     * Exits program immediately if there is an error (after printing error
+     * information to the terminal).
+     * 
+     * @return Nothing.
+     */
+    private static void initializeDataFileName(String[] args) {
+        if (args.length < 1) {
+            StringBuilder error = new StringBuilder();
+            error.append("The program has halted because you did not specify a data file name.");
+            error.append("\nA sample file named 'sampleData.ras' is included. Specify it as the first execution argument:");
+            error.append("\n\tjava -jar bin/DayPlanner.jar sampleData.ras");
+
+            System.out.println("\n"+error.toString()+"\n");
+            System.exit(1);
+        }
+
+        dataFileName = args[0];
+    }
+
+    /**
+     * Initialize the activity list to the global variable 'activities'.
+     * Exits program immediately if there is an error (after printing error
+     * information to the terminal).
+     * 
+     * @return Nothing.
+     */
+    private static void initializeActivityList() {
+        try {
+            activities = new ActivityList(DATA_DIRECTORY, dataFileName);
+        } catch (Exception e) {
+            System.out.println("\nError initializing activitylist from this data file ("+dataFileName+").\n");
+            System.exit(1);
+        }
+    }
+
 
     /**
      * Main entry point for the DayPlanner application.
@@ -39,40 +82,18 @@ public class DayPlanner {
      * @param args Command-line arguments; expects exactly one argument specifying the data file name.
      */
     public static void main(String[] args) {
-        // Get the data file name from args
-        if (args.length != 1) {
-            StringBuilder error = new StringBuilder();
-            error.append("The program has halted because you did not specify a data file name.");
-            error.append("\nA sample file named 'sampleData.ras' is included. Specify it as the first execution argument:");
-            error.append("\n\tjava -jar bin/DayPlanner.jar sampleData.ras");
+        initializeDataFileName(args);
+        initializeActivityList();
 
-            System.out.println("\n"+error.toString()+"\n");
-            return;
+        if (SHOW_GUI) {
+            System.out.println("Showing GUI. Ctrl+C on this terminal window to quit immediately without saving.");
+            new GUIDayPlanner(activities);
+        } else {
+            boolean doLoop = true;
+            while (doLoop)
+                doLoop = commandLoop();
+            quit(true);
         }
-        dataFileName = args[0];
-
-        // Initialize activitylist
-        try {
-            activities = new ActivityList(DATA_DIRECTORY, dataFileName);
-        } catch (Exception e) {
-            System.out.println("\nError initializing activitylist from this data file ("+dataFileName+").\n");
-            return;
-        }
-
-        // Now the the ActivityList is initialized we can Show the GUI
-        System.out.println("Showing GUI. Ctrl+C on this terminal window to quit immediately without saving.");
-        new GUIDayPlanner(activities);
-
-        /*
-        // This is Legacy Code that executes the old, terminal-based command loop.
-        // Perform the command loop until the user quits
-        boolean doLoop = true;
-        while (doLoop)
-            doLoop = commandLoop();
-
-        // The above loop only finishes when the user wants to quit
-        quit(true);
-        */
     }
 
 

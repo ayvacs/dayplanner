@@ -154,11 +154,16 @@ public abstract class Activity implements Comparable<Activity> {
    
     /**
      * Gets the title of this activity.
+     *
+     * <p>Returns a defensive copy so that external mutations of the returned
+     * String cannot affect this activity's internal state.</p>
      * 
      * @return The activity title.
      */
     public String getTitle() {
-        return this.title;
+        return this.title == null
+            ? null
+            : new String(this.title);
     }
     
     /**
@@ -187,11 +192,16 @@ public abstract class Activity implements Comparable<Activity> {
     
     /**
      * Gets the comment for this activity.
+     *
+     * <p>Returns a defensive copy so that external mutations of the returned
+     * String cannot affect this activity's internal state.</p>
      * 
      * @return The activity comment, or <code>null</code> if none is defined.
      */
     public String getComment() {
-        return this.comment;
+        return this.comment == null
+            ? null
+            : new String(this.comment);
     }
 
 
@@ -212,6 +222,9 @@ public abstract class Activity implements Comparable<Activity> {
     
     /**
      * Sets the title of this activity.
+     *
+     * <p>Stores a defensive copy of {@code title} to prevent external
+     * mutations from affecting this activity's internal state.</p>
      * 
      * @param title The new title.
      * @throws IllegalArgumentException If title is null or blank.
@@ -221,7 +234,7 @@ public abstract class Activity implements Comparable<Activity> {
         if (title == null || title.isBlank())
             throw new IllegalArgumentException("Title cannot be null or blank.");
         
-        this.title = title;
+        this.title = new String(title);
     }
 
     /**
@@ -269,6 +282,9 @@ public abstract class Activity implements Comparable<Activity> {
 
     /**
      * Sets the comment for this activity.
+     *
+     * <p>Stores a defensive copy of {@code comment} to prevent external
+     * mutations from affecting this activity's internal state.</p>
      * 
      * @param comment The new comment; null or blank values clear the comment.
      */
@@ -276,7 +292,7 @@ public abstract class Activity implements Comparable<Activity> {
         if (comment == null || comment.isBlank())
             this.comment = null;
         else
-            this.comment = comment;
+            this.comment = new String(comment);
     }
 
 
@@ -327,16 +343,17 @@ public abstract class Activity implements Comparable<Activity> {
      */
     @Override
     public String toString() {
-        String str = String.format("%s (%s - %s)",
+        String base = String.format(
+            "%s (%s - %s)",
             getTitle(),
             getStartTime().toString(),
             getEndTime().toString());
 
         String comment = getComment();
         if (comment != null && !comment.isBlank())
-            str = str + " (" + comment + ")";
+            base = base + " (" + comment + ")";
 
-        return str;
+        return base;
     }
 
     /**

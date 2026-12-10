@@ -157,7 +157,9 @@ public class GUIAddWindow extends GUIWindow {
             return false;
         }
 
-        String typeStr = (typeComboBox != null) ? (String) typeComboBox.getSelectedItem() : "home";
+        String typeStr = (typeComboBox != null)
+            ? (String) typeComboBox.getSelectedItem()
+            : "home";
 
         // 1. Activity type
         if (typeStr == null || typeStr.isEmpty()) {
